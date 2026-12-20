@@ -1,0 +1,32 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+actor Игрок
+
+rectangle "DiceRoller" {
+  usecase "Ввод имени пользователя" as UC_EnterName
+  usecase "Смена имени пользователя" as UC_UpdateName
+  usecase "Создание комнаты" as UC_CreateRoom
+  usecase "Просмотр комнаты" as UC_JoinRoom
+  usecase "Выбор кубика" as UC_ChooseDice
+  usecase "Бросок кубика" as UC_RollDice
+  usecase "Просмотр статистики" as UC_ViewStats
+  usecase "Просмотр статистики по игроку" as UC_StatsFilterPlayer
+  usecase "Просмотр статистики по комнате" as UC_StatsFilterRoom
+}
+
+Игрок --> UC_EnterName
+Игрок --> UC_UpdateName
+Игрок --> UC_CreateRoom
+Игрок --> UC_JoinRoom
+Игрок -u-> UC_ViewStats
+Игрок --> UC_ChooseDice
+Игрок --> UC_RollDice
+
+UC_EnterName <.. UC_UpdateName : <<include>>
+UC_JoinRoom <.. UC_ChooseDice : <<include>>
+UC_JoinRoom <.. UC_RollDice : <<include>>
+
+UC_ViewStats <|-- UC_StatsFilterPlayer
+UC_ViewStats <|-- UC_StatsFilterRoom
+@enduml

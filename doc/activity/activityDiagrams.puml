@@ -1,0 +1,111 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+actor Игрок
+actor cron
+
+rectangle "Сервис настольных игр" {
+
+  usecase "Создать комнату" as UC_CreateRoom
+  usecase "Присоединиться к комнате" as UC_JoinRoom
+  usecase "Выбрать кубик" as UC_ChooseDice
+  usecase "Бросить кубик" as UC_RollDice
+  usecase "Просмотреть статистику" as UC_ViewStats
+  usecase "Фильтр: по игроку" as UC_FilterPlayer
+  usecase "Фильтр: по игре" as UC_FilterGame
+  usecase "Фильтр: все игроки" as UC_FilterAll
+  usecase "Housekeeping" as HK
+
+}
+
+Игрок --> UC_CreateRoom
+Игрок --> UC_JoinRoom
+Игрок --> UC_ViewStats
+
+UC_JoinRoom --> UC_ChooseDice : <<include>>
+UC_JoinRoom --> UC_RollDice : <<include>>
+
+UC_ViewStats --> UC_FilterPlayer : <<extend>>
+UC_ViewStats --> UC_FilterGame : <<extend>>
+UC_ViewStats --> UC_FilterAll : <<extend>>
+
+cron --> HK
+@enduml
+
+@startuml
+start
+:Пользователь запускает запускает Создание комнаты;
+:Генерация UUID комнаты;
+:Сохранение комнаты в БД;
+:Передача уникального идентификатора комнаты на UI;
+:Отображение комнаты на UI;
+stop
+@enduml
+
+@startuml
+start
+:Пользователь пытается присоединиться к комнате по уникальному идентификатору;
+if (Комната существует?) then (yes)
+      :Позволяем присоединиться;
+    else (no)
+      :Отобразить сообщение об отсутствии комнаты;
+      stop
+    endif
+:Сохраняем связь пользователя и комнаты в БД;
+:Передача уникального идентификатора комнаты на UI;
+:Отображение комнаты на UI;
+stop
+@enduml
+
+@startuml
+start
+:Пользователь выбирает кубик;
+:Отобразить доступные к выбору виды кубиков в dropdown select;
+:Сохранить текущий выбор пользователя на UI;
+stop
+@enduml
+
+@startuml
+start
+:Пользователь бросает кубик;
+if (Такой кубик существует?) then (yes)
+      :Генерируем результат броска кубика;
+    else (no)
+      :Отобразить сообщение об ошибке;
+      stop
+    endif
+:Сохраняем результат броска пользователя в конкретной комнате в БД;
+:Передача результата броска на UI;
+:Отображение броска на UI;
+stop
+@enduml
+
+@startuml
+start
+:Пользователь запрашивает страницу статистики;
+switch (Какой фильтр выбран?)
+case ( По игре )
+  :Запрашиваем статистику по определённой игре;
+case ( По игроку )
+  :Запрашиваем статистику по игроку;
+case ( По всем игрокам )
+  :Запрашиваем общую статистику по игрокам;
+case ( Без фильтра )
+  :Запрашиваем статистику по  текущему игроку;
+endswitch
+:Отображение полученного результата на UI;
+stop
+@enduml
+
+@startuml
+start
+:cron запускает процесс Housekeeping'а по cron-выражению;
+repeat
+  :Запрашиваем список комнат старше месяца,
+  где не было ни одного броска,
+  с ограничением в 100 строк и пагинацией;
+  :Удаляем все найденные строки из БД;
+repeat while (В результате запроса были ещё страницы?) is (yes) not (no)
+
+stop
+@enduml

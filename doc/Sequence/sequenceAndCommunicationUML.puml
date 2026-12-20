@@ -1,0 +1,69 @@
+
+Создать комнату
+@startuml
+actor User
+participant UI
+participant TabletopHelper
+participant Database
+
+User -> UI: нажимает "Создать комнату"
+UI -> TabletopHelper: createRoom()
+TabletopHelper -> Database: saveRoom()
+Database --> TabletopHelper: OK
+TabletopHelper --> UI: RoomCreated
+UI --> User: Переходит в созданную комнату
+@enduml
+
+Присоединиться к комнате
+@startuml
+actor User
+participant UI
+participant TabletopHelper
+participant Database
+
+User -> UI: нажимает "Присоединиться"
+UI -> TabletopHelper: joinRoom(roomId, username)
+TabletopHelper -> Database: saveUser(username)
+Database --> TabletopHelper: OK
+TabletopHelper --> UI: OK
+UI --> User: Переходит в комнату
+@enduml
+
+Выбрать кубик
+@startuml
+actor User
+participant UI
+
+User -> UI: выбирает кубик
+UI --> User: отображение выбранного кубика
+@enduml
+
+Бросить кубик
+@startuml
+actor User
+participant UI
+participant TabletopHelper
+participant Database
+
+User -> UI: нажимает "Бросить кубик"
+UI -> TabletopHelper: rollDice(roomId, username, diceType)
+TabletopHelper -> TabletopHelper: вычисление результата
+TabletopHelper -> Database: saveResult(number, room, username)
+TabletopHelper --> UI: результат броска
+UI --> User: показать результат
+@enduml
+
+Просмотреть статистику
+@startuml
+actor User
+participant UI
+participant TabletopHelper
+participant Database
+
+User -> UI: открывает статистику
+UI -> TabletopHelper: fetchStats()
+TabletopHelper -> Database: queryStats()
+Database --> TabletopHelper: данные
+TabletopHelper --> UI: статистика
+UI --> User: отображение статистики
+@enduml

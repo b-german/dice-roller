@@ -1,0 +1,85 @@
+@startuml
+top to bottom direction
+skinparam linetype ortho
+
+class DiceRoll <<@Builder>> {
+  - roomUuid: UUID
+  - rollValue: Integer
+  - diceType: DiceType
+  - username: String
+  - id: Long
+  - rollTime: LocalDateTime
+  ..
+  + builder(): DiceRollBuilder
+}
+
+class DiceRollBuilder <<generated>> {
+  + diceType(DiceType): DiceRollBuilder
+  + username(String): DiceRollBuilder
+  + rollTime(LocalDateTime): DiceRollBuilder
+  + id(Long): DiceRollBuilder
+  + rollValue(Integer): DiceRollBuilder
+  + roomUuid(UUID): DiceRollBuilder
+  + build(): DiceRoll
+}
+
+DiceRollBuilder ..> DiceRoll : <<create>>
+DiceRoll ..> DiceRollBuilder : <<use>>
+@enduml
+
+@startuml
+top to bottom direction
+skinparam linetype ortho
+
+class DiceRollService {
+  ...
+  + rollDice(String, DiceType, String): void <<@Transactional>>
+  ...
+}
+
+class DiceRollService$$EnhancerBySpringCGLIB$$ <<proxy>> {
+  - target: DiceRollService
+  - transactionInterceptor: TransactionInterceptor
+  ..
+  + rollDice(username: String, diceType: DiceType, roomUuid: String): void
+}
+
+note right of DiceRollService$$EnhancerBySpringCGLIB$$
+  Перехватывает вызов метода,
+  открывает/закрывает транзакцию,
+  вызывает целевой метод target.rollDice()
+end note
+
+DiceRollService$$EnhancerBySpringCGLIB$$ ..> DiceRollService : <<delegates>>
+
+@enduml
+
+@startuml
+top to bottom direction
+skinparam linetype ortho
+
+class DiceRollBroadcaster <<publisher>> {
+  - roomSubscribers: Map<String, Set<Consumer<DiceRoll>>>
+  + broadcast(DiceRoll): void
+  + register(String, Consumer<DiceRoll>): Registration
+}
+
+class RoomView <<subscriber>> {
+  ...
+  - broadcasterRegistration: Registration
+  - diceRollBroadcaster: DiceRollBroadcaster
+  ...
+  # onAttach(AttachEvent): void
+  # onDetach(DetachEvent): void
+}
+
+RoomView ..> DiceRollBroadcaster
+
+note right of RoomView
+  При прикреплении к UI подписывается на изменения в
+  своём методе onAttach, сохраняя подписку.
+  При откреплении отписывается от подписки
+  в методе onDetach
+end note
+
+@enduml
